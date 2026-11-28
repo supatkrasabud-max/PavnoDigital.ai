@@ -44,7 +44,7 @@
 <img src="${esc(p.image)}" alt="ปก ${esc(p.name)}" loading="lazy" width="580" height="820"><img class="alt" src="${esc(p.page)}" alt="" loading="lazy" width="580" height="820"></a>
 <div class="body"><h3><a href="${url(p)}">${esc(p.name)}</a></h3>
 <div class="meta">${esc(p.pages ? p.pages + ' หน้า · ' : '')}${esc(p.age || '')}</div>
-<div class="price">${p.price} บาท${p.id === 'math-bundle' ? '<s>316</s>' : ''}</div>
+<div class="price">${p.price} บาท${p.id === 'math-bundle' ? '<s>196</s>' : ''}</div>
 <div class="actions">${link ? `<a class="btn" href="${esc(link)}" target="_blank" rel="noopener" data-buy="${esc(p.id)}">ซื้อเลย</a>` : ''}<a class="btn ghost" href="${url(p)}">ดูตัวอย่าง</a></div></div></article>`;
   };
   window.PAVNO = { PRODUCTS, card, url, buy, esc };
@@ -91,7 +91,7 @@
     const md = document.querySelector('meta[name=description]'); if (md) md.content = short(p);
     const imgs = [p.image, ...(p.gimgs || Array.from({length: p.gallery || 0}, (_, i) => `/assets/products/${p.id}-g${i + 1}.jpg`))];
     const link = buy(p.id);
-    const usd = {79:'2.99',89:'3.49',99:'3.79',109:'4.29',169:'6.79'}[p.price];
+    const usd = {49:'1.99',79:'2.99',89:'3.49',99:'3.79',109:'4.29',169:'6.79'}[p.price];
     pd.innerHTML = `<nav class="crumb"><a href="${L('/')}">หน้าแรก</a> / <a href="${L('/books/')}">สินค้าทั้งหมด</a> / ${esc(p.name)}</nav>
 <div class="pd"><div class="gallery"><div class="main"><img id="gmain" src="${esc(imgs[0])}" alt="${esc(p.name)}" width="580" height="820"></div>
 <div class="thumbs">${imgs.map((s, i) => `<button aria-current="${i === 0}" data-src="${esc(s)}" aria-label="ดูภาพที่ ${i + 1}"><img src="${esc(s)}" alt="" loading="lazy"></button>`).join('')}</div></div>

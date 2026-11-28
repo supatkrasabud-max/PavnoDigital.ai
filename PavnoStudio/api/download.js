@@ -14,12 +14,20 @@ const PAY_LINKS = {
   'hiragana': 'https://buy.stripe.com/aFa5kC87ddZH2cg87R5os09',
   'kanji-g1': 'https://buy.stripe.com/4gMcN4gDJaNv6swafZ5os0a',
   'chinese-60': 'https://buy.stripe.com/bJeaEW0ELaNvbMQ73N5os0b',
-  'math-add': 'https://buy.stripe.com/14A28qfzFf3L18c3RB5os0c',
-  'math-sub': 'https://buy.stripe.com/6oU7sKbjpg7Pg36fAj5os0d',
-  'math-mul': 'https://buy.stripe.com/dRmaEWbjp6xf6sw9bV5os0e',
-  'math-div': 'https://buy.stripe.com/3cI9AS739aNv2cgbk35os0f',
+  'math-add': 'https://buy.stripe.com/00w6oG3QX1cVcQU1Jt5os0k',
+  'math-sub': 'https://buy.stripe.com/14AbJ0fzF9Jr18cgEn5os0l',
+  'math-mul': 'https://buy.stripe.com/7sY5kCbjp4p7aIM4VF5os0m',
+  'math-div': 'https://buy.stripe.com/dRm9AS4V1f3L6swdsb5os0n',
   'math-bundle': 'https://buy.stripe.com/cNi00ibjp8Fn0481Jt5os0g',
   'coloring': 'https://buy.stripe.com/cNidR8bjp5tb4ko2Nx5os0h',
+};
+
+// ลิงก์ราคาเก่า (79 บาท ก่อนลดเป็น 49 บาท) เก็บไว้ให้คนที่จ่ายผ่านลิงก์เก่ายังดาวน์โหลดได้
+const OLD_PAY_LINKS = {
+  'math-add': ['https://buy.stripe.com/14A28qfzFf3L18c3RB5os0c'],
+  'math-sub': ['https://buy.stripe.com/6oU7sKbjpg7Pg36fAj5os0d'],
+  'math-mul': ['https://buy.stripe.com/dRmaEWbjp6xf6sw9bV5os0e'],
+  'math-div': ['https://buy.stripe.com/3cI9AS739aNv2cgbk35os0f'],
 };
 
 const NAMES = {
@@ -47,7 +55,11 @@ function json(res, status, body) {
 
 function productForLink(url) {
   const clean = String(url || '').split('?')[0].replace(/\/$/, '');
-  return Object.keys(PAY_LINKS).find((id) => PAY_LINKS[id] === clean) || '';
+  return (
+    Object.keys(PAY_LINKS).find((id) => PAY_LINKS[id] === clean) ||
+    Object.keys(OLD_PAY_LINKS).find((id) => OLD_PAY_LINKS[id].includes(clean)) ||
+    ''
+  );
 }
 
 function filesFor(id) {
