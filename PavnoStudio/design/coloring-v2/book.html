@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<!--
+  สมุดระบายสีการ์ตูนน่ารัก 24 ตัว · v2 (ภาพฉากเต็มหน้า)
+  สร้าง PDF/รูปด้วย scripts\build-coloring-v2.ps1
+  ?size=letter  ขนาด US Letter (ค่าเริ่มต้น A4)
+  ?sample=1     ฉบับตัวอย่างฟรี (หน้า 1, 2, 3, 10, 27 + แถบตัวอย่าง)
+  ?shot=N       แสดงเฉพาะหน้า N ขนาด 580×820 สำหรับรูปสินค้า
+-->
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;800&family=Poppins:wght@500;600;800&display=block" rel="stylesheet">
+<script src="mascots.js"></script>
+<style>
+  :root{--w:210mm;--h:297mm}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:#fff}
+  body{font-family:'Kanit',sans-serif;color:#2b2b2b}
+  .sheet{width:var(--w);height:var(--h);page-break-after:always;break-after:page;position:relative;overflow:hidden;background:#fff}
+  .frame{position:absolute;inset:7mm;border:2.2mm solid #2b2b2b;border-radius:9mm;padding:7mm 8mm 6mm;display:flex;flex-direction:column}
+  .ttls{display:block;height:20mm;width:100%}.ttl{text-align:center;font-weight:800;font-size:44pt;line-height:1.05;color:#fff;-webkit-text-stroke:1.3pt #2b2b2b;paint-order:stroke fill}
+  .en{text-align:center;font-family:Poppins;font-weight:800;font-size:14pt;letter-spacing:3pt;color:#7a8794;margin-top:1mm}
+  .scene{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;margin:3mm 0}
+  .scene svg{width:100%;height:100%}
+  .bottom{display:flex;justify-content:space-between;align-items:flex-end;gap:6mm}
+  .lab{font-size:10pt;color:#7a8794;margin-bottom:1mm}
+  .trace svg{height:17mm;display:block}
+  .idea{width:31mm;height:31mm;border:0.6mm dashed #b8c2cc;border-radius:4mm;padding:1mm;background:#fbfcfd}
+  .idea svg{width:100%;height:100%}
+  .pno{position:absolute;left:0;right:0;bottom:2.2mm;text-align:center;font-family:Poppins;font-size:8pt;color:#9aa5b1}
+  .banner{position:absolute;top:0;left:0;right:0;height:6.5mm;background:#ff6b6b;color:#fff;font-weight:600;font-size:9pt;display:flex;align-items:center;justify-content:center;letter-spacing:.5pt;z-index:3}
+
+  /* ปก */
+  .cover{background:#fff6ea}
+  .cover .frame{background:#fff6ea}
+  .cv1{text-align:center;font-weight:800;font-size:46pt;line-height:1.05}
+  .cv2{text-align:center;font-weight:800;font-size:46pt;line-height:1.05;color:#ff6b6b}
+  .cv2 b{color:#2b2b2b}
+  .cvsub{text-align:center;font-family:Poppins;font-weight:800;font-size:13pt;color:#4b5a69;margin-top:1mm}
+  .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:4mm;margin:6mm 2mm 4mm}
+  .tile{background:#fff;border:1mm solid #2b2b2b;border-radius:6mm;aspect-ratio:1;overflow:hidden}
+  .tile svg{width:100%;height:100%;display:block}
+  .pills{display:flex;justify-content:center;gap:3mm;flex-wrap:wrap}
+  .pill{background:#ffd95a;border:0.6mm solid #2b2b2b;border-radius:10mm;padding:1mm 5mm;font-weight:600;font-size:12pt}
+  .brand{text-align:center;font-family:Poppins;font-weight:800;letter-spacing:4pt;font-size:11pt;margin-top:auto}
+
+  /* หน้าสีของหนู */
+  .steps{font-size:14pt;line-height:1.6;margin:5mm 4mm}
+  .dots{display:grid;grid-template-columns:repeat(6,1fr);gap:6mm 3mm;margin:4mm 2mm;text-align:center}
+  .dots i{display:block;width:21mm;height:21mm;margin:0 auto 1.5mm;border:1.6mm solid #2b2b2b;border-radius:50%}
+  .dots b{display:block;font-weight:600;font-size:12pt}.dots small{font-family:Poppins;font-size:9pt;color:#555}
+  .note{font-size:11pt;color:#7a8794;margin:6mm 2mm 0;line-height:1.6}
+
+  /* วาดเพื่อน */
+  .drawbox{flex:1;border:0.8mm dashed #b8c2cc;border-radius:7mm;margin:5mm 2mm 5mm;position:relative}
+  .nameline{font-size:14pt;margin:0 2mm 4mm}
+
+  /* เกียรติบัตร */
+  .cert .frame{border-color:#f2b705;background:#fffdf3}
+  .cert h1{text-align:center;font-size:48pt;font-weight:800;color:#e0a100;line-height:1.1;margin-top:8mm}
+  .cert h2{text-align:center;font-family:Poppins;font-size:15pt;letter-spacing:3pt;color:#7a8794}
+  .cert p{text-align:center;font-size:16pt;margin-top:8mm;line-height:1.6}
+  .cert .ln{border-bottom:0.5mm solid #2b2b2b;width:120mm;margin:12mm auto 2mm;height:12mm}
+  .cert .row3{display:flex;justify-content:center;gap:6mm;margin-top:10mm}
+  .cert .row3 svg{width:42mm;height:42mm}
+
+  /* ภาพ: เส้นหนา ปลายมน */
+  .art .o{stroke:#2b2b2b;stroke-width:calc(6px * var(--k,1));stroke-linejoin:round;stroke-linecap:round}
+  .art .d{fill:none;stroke:#2b2b2b;stroke-width:calc(4px * var(--k,1));stroke-linejoin:round;stroke-linecap:round}
+  .art .l{fill:none;stroke:#2b2b2b;stroke-width:calc(6px * var(--k,1));stroke-linejoin:round;stroke-linecap:round}
+  .art .eye{fill:#2b2b2b}.art .hi{fill:#fff}
+  .line .o{fill:#fff}.line .bgf{fill:#fff}
+  .color .bgf.sky{fill:#e8f6ff}.color .bgf.night{fill:#2c3e7a}.color .bgf.space{fill:#1f2a5c}.color .bgf.sea{fill:#7fd0f0}.color .bgf.party{fill:#fff3f8}
+  .color .grass{fill:#a8e07a}.color .sun{fill:#ffd23f}.color .cloud{fill:#fff}.color .water{fill:#7fd0f0}.color .sand{fill:#f7dca0}.color .snow{fill:#f2f8ff}.color .ice{fill:#cdeeff}
+  .color .pet1{fill:#ff8fb1}.color .pet2{fill:#b48cff}.color .pet3{fill:#ff9f43}.color .mid{fill:#ffd23f}.color .leaf{fill:#6cc25a}
+  .color .wing1{fill:#7fd3ff}.color .wing2{fill:#ffc061}.color .trunk{fill:#b07a4a}.color .canopy{fill:#6cc25a}.color .rock{fill:#b9bec6}
+  .color .star{fill:#ffd23f}.color .moon{fill:#fff2a8}.color .planet{fill:#ff9fb2}.color .planet2{fill:#8fd4ff}.color .ring{fill:#ffd23f}
+  .color .bubble{fill:#e6f8ff}.color .weed{fill:#5cc28a}.color .shell{fill:#ffc9d6}.color .sfish{fill:#ff9f43}
+  .color .carrot{fill:#ff9f43}.color .bone{fill:#fff6e0}.color .ball{fill:#ff6b6b}.color .pot{fill:#d9934a}.color .honey{fill:#ffcf3f}.color .bee{fill:#ffd23f}
+  .color .lily{fill:#6cc25a}.color .reed{fill:#9b6b3d}.color .mushcap{fill:#ff6b6b}.color .mush{fill:#fff4e0}.color .drop{fill:#8fd4ff}
+  .color .fence{fill:#e9c08a}.color .gear{fill:#b9c4d0}.color .gear2{fill:#ffd23f}.color .rb1{fill:#ff6b6b}.color .rb2{fill:#ffd23f}.color .rb3{fill:#6cc25a}.color .rb4{fill:#5b8def}
+  .color .volcano{fill:#9b6b3d}.color .lava{fill:#ff7a3d}.color .road{fill:#8a929c}.color .dash{fill:#fff}.color .heart{fill:#ff6b8b}
+  .color .bal1{fill:#ff6b6b}.color .bal2{fill:#5b8def}.color .bal3{fill:#ffd23f}.color .candy{fill:#ff9fd0}.color .puddle{fill:#b98a5e}.color .branch{fill:#9b6b3d}.color .fishy{fill:#ffb347}.color .roof{fill:#ff6b6b}.color .path{fill:#f1d9b5}
+</style>
+</head>
+<body>
+<div id="book"></div>
+<script>
+const Q=new URLSearchParams(location.search);
+const LETTER=Q.get('size')==='letter', SAMPLE=Q.get('sample')==='1', SHOT=+Q.get('shot')||0;
+if(LETTER) document.documentElement.style.cssText='--w:215.9mm;--h:279.4mm';
+
+/* ---------- ชุดชิ้นส่วนฉาก (พิกัดในผืน 600×600) ---------- */
+const G=(x,y,s,body,rot=0)=>`<g transform="translate(${x} ${y}) rotate(${rot}) scale(${s})" style="--k:${(1/s).toFixed(3)}">${body}</g>`;
+const K={
+ sun:(x,y,s=1)=>G(x,y,s,`<path class="d" d="M0-70v-16M0 70v16M-70 0h-16M70 0h16M-50-50-61-61M50 50l11 11M50-50l11-11M-50 50l-11 11"/><circle class="o sun" r="46"/><path class="d" d="M-18-8q5-7 10 0M8-8q5-7 10 0M-14 12q14 12 28 0"/>`),
+ cloud:(x,y,s=1)=>G(x,y,s,`<path class="o cloud" d="M-70 24a26 26 0 0 1 14-46a34 34 0 0 1 62-6a28 28 0 0 1 44 20a22 22 0 0 1-6 32Z"/>`),
+ flower:(x,y,s=1,pc='pet1')=>G(x,y,s,`<path class="l" d="M0 0V86"/><path class="o leaf" d="M0 62q-30-6-34-30q28 0 34 30Z"/><g class="o ${pc}"><circle cx="0" cy="-24" r="16"/><circle cx="23" cy="-8" r="16"/><circle cx="15" cy="20" r="16"/><circle cx="-15" cy="20" r="16"/><circle cx="-23" cy="-8" r="16"/></g><circle class="o mid" r="13"/>`),
+ tuft:(x,y,s=1)=>G(x,y,s,`<path class="d" d="M-12 0l5-16 5 16 5-16 5 16"/>`),
+ butterfly:(x,y,s=1,r=12)=>G(x,y,s,`<ellipse class="o wing1" cx="-22" cy="-14" rx="22" ry="17" transform="rotate(-25 -22 -14)"/><ellipse class="o wing1" cx="22" cy="-14" rx="22" ry="17" transform="rotate(25 22 -14)"/><ellipse class="o wing2" cx="-16" cy="14" rx="14" ry="11" transform="rotate(20 -16 14)"/><ellipse class="o wing2" cx="16" cy="14" rx="14" ry="11" transform="rotate(-20 16 14)"/><path class="l" d="M0-22V24M0-22l-8-14M0-22l8-14"/>`,r),
+ tree:(x,y,s=1)=>G(x,y,s,`<path class="o trunk" d="M-14 0-10-80H10L14 0Z"/><path class="d" d="M-2-30l-12-14M2-52l10-10"/><g class="o canopy"><circle cx="-34" cy="-110" r="36"/><circle cx="34" cy="-110" r="36"/><circle cx="0" cy="-140" r="42"/><circle cx="0" cy="-96" r="34"/></g><path class="d" d="M-20-128q6-8 14-6M18-108q8-2 12 4"/>`),
+ palm:(x,y,s=1)=>G(x,y,s,`<path class="o trunk" d="M-10 0Q-4-80 18-150L30-146Q10-80 10 0Z"/><path class="d" d="M-4-30h14M0-62h14M6-94h14M12-122h12"/><g class="o leaf"><path d="M24-150q-50-30-90 0q50-12 90 0Z"/><path d="M24-150q50-34 92-4q-52-10-92 4Z"/><path d="M24-150q-34-50-14-86q6 46 14 86Z"/><path d="M24-150q30-46 74-44q-40 16-74 44Z"/><path d="M24-150q-46-4-66 30q36-26 66-30Z"/></g>`),
+ star:(x,y,s=1)=>G(x,y,s,`<path class="o star" d="M0-22 6-7 22-6 9 4 13 20 0 11-13 20-9 4-22-6-6-7Z"/>`),
+ moon:(x,y,s=1)=>G(x,y,s,`<path class="o moon" d="M10-44A46 46 0 1 0 40 30A38 38 0 1 1 10-44Z"/><circle class="d" cx="-12" cy="0" r="6"/><circle class="d" cx="2" cy="22" r="4"/>`),
+ planet:(x,y,s=1,c='planet')=>G(x,y,s,`<circle class="o ${c}" r="28"/><path class="o ring" d="M-50 6q50-26 100-8q4 10-6 12q-44-12-88 6q-10-2-6-10Z"/><path class="d" d="M-14-14q10-6 20-2"/>`),
+ bubble:(x,y,r=14)=>`<circle class="o bubble" cx="${x}" cy="${y}" r="${r}" style="--k:${(14/r*0.7).toFixed(2)}"/><path class="d" d="M${x-r*.5} ${y-r*.2}q${r*.2} ${-r*.4} ${r*.5} ${-r*.45}"/>`,
+ seaweed:(x,y,s=1)=>G(x,y,s,`<path class="o weed" d="M0 0q-22-30 0-60t0-60q8 0 12 6q-18 26 0 54t-2 60Z"/><path class="o weed" d="M18 0q20-24 2-50t4-50q8 0 10 6q-12 24 2 44t-8 50Z"/>`),
+ shell:(x,y,s=1)=>G(x,y,s,`<path class="o shell" d="M-26 10Q-30-26 0-30Q30-26 26 10Q0 20-26 10Z"/><path class="d" d="M0 14V-26M-12 12-16-22M12 12 16-22"/>`),
+ starfish:(x,y,s=1,r=0)=>G(x,y,s,`<path class="o sfish" d="M0-32Q6-12 30-10Q12 4 20 28Q0 16-20 28Q-12 4-30-10Q-6-12 0-32Z"/><circle class="d" cx="0" cy="0" r="3"/><circle class="d" cx="-8" cy="-10" r="2"/><circle class="d" cx="9" cy="-9" r="2"/>`,r),
+ heart:(x,y,s=1)=>G(x,y,s,`<path class="o heart" d="M0 18C-26 0-30-16-18-24S0-20 0-12C0-20 6-32 18-24S26 0 0 18Z"/>`),
+ balloon:(x,y,s=1,c='bal1')=>G(x,y,s,`<path class="l" d="M0 46q-10 20 4 40t-6 40"/><ellipse class="o ${c}" cx="0" cy="0" rx="30" ry="38"/><path class="o ${c}" d="M-6 37h12l-6 9Z"/><path class="d" d="M-14-16q4-10 12-12"/>`),
+ candy:(x,y,s=1,r=0)=>G(x,y,s,`<path class="o candy" d="M-30-14-14 0-30 14ZM30-14 14 0 30 14Z"/><circle class="o candy" r="16"/><path class="d" d="M-8-10q8 10 0 20M6-12q6 12-2 22"/>`,r),
+ carrot:(x,y,s=1,r=0)=>G(x,y,s,`<g class="o leaf"><path d="M0-40q-18-20-8-34q10 14 8 34Z"/><path d="M0-40q14-24 30-22q-10 16-30 22Z"/></g><path class="o carrot" d="M-16-40Q0-48 16-40Q8 10 0 40Q-8 10-16-40Z"/><path class="d" d="M-8-20h8M2-4h7M-5 12h6"/>`,r),
+ bone:(x,y,s=1,r=0)=>G(x,y,s,`<path class="o bone" d="M-30-8a10 10 0 1 1 8-12h44a10 10 0 1 1 8 12a10 10 0 1 1-8 12h-44a10 10 0 1 1-8-12Z"/>`,r),
+ ball:(x,y,s=1)=>G(x,y,s,`<circle class="o ball" r="26"/><path class="d" d="M-24-8q24 10 48 0M-10-24q-6 24 4 48M10-24q10 22 2 48"/>`),
+ honeypot:(x,y,s=1)=>G(x,y,s,`<path class="o pot" d="M-34-20Q-44 30 0 34Q44 30 34-20Z"/><path class="o honey" d="M-38-30h76v14h-76Z"/><path class="o honey" d="M-20-16q2 18 8 0q4 12 10 0"/><path class="d" d="M-14 10h28"/><text x="0" y="22" text-anchor="middle" font-family="Poppins" font-weight="800" font-size="14" fill="#2b2b2b">HONEY</text>`),
+ bee:(x,y,s=1)=>G(x,y,s,`<ellipse class="o wing1" cx="-6" cy="-20" rx="10" ry="14" transform="rotate(-20 -6 -20)"/><ellipse class="o wing1" cx="8" cy="-20" rx="10" ry="14" transform="rotate(20 8 -20)"/><ellipse class="o bee" rx="22" ry="16"/><path class="d" d="M-6-15v30M6-15v30"/><circle class="eye" cx="15" cy="-3" r="3"/><path class="d" d="M-22 0h-8"/>`),
+ lily:(x,y,s=1)=>G(x,y,s,`<path class="o lily" d="M0 0 30-8A50 18 0 1 1 26 6Z"/>`),
+ reed:(x,y,s=1)=>G(x,y,s,`<path class="l" d="M0 0V-110"/><rect class="o reed" x="-9" y="-150" width="18" height="46" rx="9"/><path class="o leaf" d="M0 0q-30-40-20-90q10 40 20 90Z"/>`),
+ snowflake:(x,y,s=1)=>G(x,y,s,`<path class="d" d="M0-20V20M-17-10 17 10M-17 10 17-10M-5-16 0-11 5-16M-5 16 0 11 5 16"/>`),
+ iceberg:(x,y,s=1)=>G(x,y,s,`<path class="o ice" d="M-90 0-60-70-30-50 0-110 40-60 70-80 100 0Z"/><path class="d" d="M0-110-6-60M-60-70-50-30M40-60 46-24"/>`),
+ rock:(x,y,s=1)=>G(x,y,s,`<path class="o rock" d="M-40 0Q-44-30-16-36Q10-50 30-30Q48-20 42 0Z"/><path class="d" d="M-18-20q6-4 12 0M14-26q6 2 8 8"/>`),
+ mushroom:(x,y,s=1)=>G(x,y,s,`<path class="o mush" d="M-12 0-10-36H10L12 0Z"/><path class="o mushcap" d="M-46-30Q-40-80 0-80Q40-80 46-30Z"/><g class="o mush"><circle cx="-20" cy="-56" r="8"/><circle cx="12" cy="-64" r="7"/><circle cx="26" cy="-42" r="6"/></g>`),
+ leaf:(x,y,s=1,r=0)=>G(x,y,s,`<path class="o leaf" d="M-40 0Q-10-36 40 0Q-10 36-40 0Z"/><path class="d" d="M-36 0H30M-10 0l12-12M-10 0l12 12M10 0l10-10M10 0l10 10"/>`,r),
+ drop:(x,y,s=1)=>G(x,y,s,`<path class="o drop" d="M0-20Q14 0 12 8A12 12 0 0 1-12 8Q-14 0 0-20Z"/>`),
+ fence:(x,y,n=4)=>{let b='';for(let i=0;i<n;i++)b+=`<path class="o fence" d="M${i*44-14} 0V-62l14-14 14 14V0Z"/>`;return G(x,y,1,`<path class="o fence" d="M-20-50h${n*44}v12h-${n*44}ZM-20-24h${n*44}v12h-${n*44}Z"/>${b}`)},
+ gear:(x,y,s=1,c='gear')=>{let t='';for(let i=0;i<8;i++)t+=`<rect class="o ${c}" x="-8" y="-44" width="16" height="16" rx="3" transform="rotate(${i*45})"/>`;return G(x,y,s,`${t}<circle class="o ${c}" r="32"/><circle class="o bubble" r="12"/>`)},
+ rainbow:(x,y,s=1)=>G(x,y,s,`<path class="o rb1" d="M-120 0A120 120 0 0 1 120 0H96A96 96 0 0 0-96 0Z"/><path class="o rb2" d="M-96 0A96 96 0 0 1 96 0H72A72 72 0 0 0-72 0Z"/><path class="o rb3" d="M-72 0A72 72 0 0 1 72 0H48A48 48 0 0 0-48 0Z"/><path class="o rb4" d="M-48 0A48 48 0 0 1 48 0H26A26 26 0 0 0-26 0Z"/>`),
+ volcano:(x,y,s=1)=>G(x,y,s,`<path class="o volcano" d="M-110 0-36-110H36L110 0Z"/><path class="o lava" d="M-36-110H36L26-86Q14-70 6-90Q-4-66-14-92Q-24-74-36-110Z"/><g class="o cloud"><circle cx="-14" cy="-140" r="16"/><circle cx="12" cy="-152" r="20"/><circle cx="0" cy="-182" r="16"/></g>`),
+ nut:(x,y,s=1)=>G(x,y,s,`<path class="o gear2" d="M-16-28h32l16 28-16 28h-32l-16-28Z"/><circle class="o bubble" r="10"/>`),
+ fishy:(x,y,s=1,flip=1)=>G(x,y,s,`<g transform="scale(${flip} 1)"><path class="o fishy" d="M-30 0Q-6-26 22-8L38-22V22L22 8Q-6 26-30 0Z"/><circle class="eye" cx="-14" cy="-4" r="4"/><path class="d" d="M2-12q6 12 0 24"/></g>`),
+ gull:(x,y,s=1)=>G(x,y,s,`<path class="l" d="M-24 0q12-14 24 0q12-14 24 0"/>`),
+ puddle:(x,y,s=1)=>G(x,y,s,`<path class="o puddle" d="M-90 0Q-96-24-50-26Q0-36 50-24Q96-20 88 4Q60 24 0 20Q-80 24-90 0Z"/>`),
+ branch:(x,y,s=1)=>G(x,y,s,`<path class="o branch" d="M-200-14H160Q200-14 210 6H-200Z"/><path class="o leaf" d="M150-14q20-40 54-30q-12 34-54 30Z"/><path class="o leaf" d="M-150-12q-14-36 18-50q14 30-18 50Z"/>`),
+ house:(x,y,s=1)=>G(x,y,s,`<path class="o trunk" d="M-50 0V-70H50V0Z"/><path class="o roof" d="M-66-66 0-120 66-66Z"/><path class="o cloud" d="M-14 0V-36H14V0Z"/>`),
+ confetti:(pts)=>pts.map(([x,y,c],i)=>i%2?`<circle class="o ${c}" cx="${x}" cy="${y}" r="7" style="--k:.6"/>`:`<rect class="o ${c}" x="${x-8}" y="${y-5}" width="16" height="10" rx="3" transform="rotate(${i*37} ${x} ${y})" style="--k:.6"/>`).join('')
+};
+const BG={
+ garden:()=>`<rect class="bgf sky" width="600" height="600"/><path class="o grass" d="M-10 468Q150 438 300 452T610 444V610H-10Z"/>`,
+ pond:()=>`<rect class="bgf sky" width="600" height="600"/><path class="o grass" d="M-10 430Q150 410 300 420T610 414V610H-10Z"/><path class="o water" d="M-10 470Q150 456 300 466T610 460V610H-10Z"/><path class="d" d="M40 520q20-10 40 0M420 540q20-10 40 0M220 560q20-10 40 0"/>`,
+ sea:()=>`<rect class="bgf sea" width="600" height="600"/><path class="o sand" d="M-10 520Q160 490 300 506T610 500V610H-10Z"/>`,
+ surface:()=>`<rect class="bgf sky" width="600" height="600"/><path class="o water" d="M-10 400q37-16 75 0t75 0 75 0 75 0 75 0 75 0 75 0 75 0h40V610H-10Z"/><path class="d" d="M60 470q20-10 40 0M460 500q20-10 40 0M240 560q20-10 40 0M120 540q20-10 40 0"/>`,
+ beach:()=>`<rect class="bgf sky" width="600" height="600"/><path class="o water" d="M-10 400q37-12 75 0t75 0 75 0 75 0 75 0 75 0 75 0 75 0h40V470H-10Z"/><path class="o sand" d="M-10 462Q150 448 300 458T610 452V610H-10Z"/>`,
+ night:()=>`<rect class="bgf night" width="600" height="600"/>`,
+ snow:()=>`<rect class="bgf sky" width="600" height="600"/><path class="o snow" d="M-10 460Q150 430 300 446T610 436V610H-10Z"/>`,
+ space:()=>`<rect class="bgf space" width="600" height="600"/>`,
+ road:()=>`<rect class="bgf sky" width="600" height="600"/><path class="o grass" d="M-10 420H610V610H-10Z"/><path class="o road" d="M-10 470H610V560H-10Z"/><g class="o dash"><rect x="30" y="510" width="60" height="10" rx="4"/><rect x="180" y="510" width="60" height="10" rx="4"/><rect x="330" y="510" width="60" height="10" rx="4"/><rect x="480" y="510" width="60" height="10" rx="4"/></g>`,
+ party:()=>`<rect class="bgf party" width="600" height="600"/><path class="o pet1" d="M-10 470H610V610H-10Z"/>`,
+ plain:()=>`<rect class="bgf sky" width="600" height="600"/>`
+};
+const tufts=(ys=520)=>K.tuft(40,ys)+K.tuft(520,ys+10)+K.tuft(150,ys+40)+K.tuft(440,ys+50);
+
+/* ---------- 24 ตัวละคร: ชื่อ ฉาก และของประกอบ ---------- */
+const CH=[
+ ['cat','แมวเหมียว','KITTY CAT','CAT','garden',[K.sun(90,90,.95),K.cloud(450,110),K.cloud(270,60,.6),K.flower(84,376),K.flower(532,386,.9,'pet2'),K.butterfly(492,250,.9)],[tufts()]],
+ ['puppy','ลูกหมา','PUPPY','DOG','garden',[K.cloud(110,90),K.cloud(470,80,.8),K.tree(520,452,.9),K.bone(90,500,1,-15)],[K.ball(470,512,1),tufts()]],
+ ['bunny','กระต่ายน้อย','BUNNY','RABBIT','garden',[K.sun(510,90,.8),K.cloud(120,100),K.flower(70,380,.9,'pet3'),K.flower(540,380,.9)],[K.carrot(110,520,1,-30),K.carrot(170,540,.9,20),K.carrot(470,530,1,25),tufts()]],
+ ['bear','หมีน้อย','TEDDY BEAR','BEAR','garden',[K.tree(80,452,.85),K.tree(530,452,.8),K.bee(130,120,1),K.bee(470,160,.9)],[K.honeypot(500,510,.9),tufts()]],
+ ['elephant','ช้างน้อย','ELEPHANT','ELEPHANT','garden',[K.sun(510,90,.85),K.palm(70,455,.95),K.drop(420,110,1),K.drop(460,150,.8),K.drop(380,80,.7)],[K.rock(520,500,.9),tufts()]],
+ ['pig','หมูอ้วน','PIGGY','PIG','garden',[K.cloud(110,90),K.sun(510,90,.8),K.fence(30,452,3),K.fence(440,452,3)],[K.puddle(300,520,1.1),K.flower(80,470,.6,'pet2'),K.flower(540,480,.6)]],
+ ['frog','กบน้อย','FROG','FROG','pond',[K.cloud(120,90),K.cloud(470,110,.8),K.reed(60,470,.9),K.reed(90,480,.7),K.reed(540,470,.9),K.butterfly(470,250,.8,-10)],[K.lily(110,520,.9),K.lily(480,540,.8)]],
+ ['duck','เป็ดน้อย','DUCKLING','DUCK','pond',[K.sun(90,90,.85),K.cloud(470,90),K.reed(540,470,1),K.reed(510,480,.8)],[K.lily(90,530,.8),K.flower(520,430,.5,'pet1')]],
+ ['owl','นกฮูก','NIGHT OWL','OWL','night',[K.moon(500,100,1),K.star(90,80,1),K.star(170,150,.7),K.star(420,200,.6),K.star(540,260,.8),K.star(60,260,.6)],[K.branch(300,470,1),K.leaf(120,540,.8,20),K.leaf(480,560,.7,-20)]],
+ ['penguin','เพนกวิน','PENGUIN','PENGUIN','snow',[K.iceberg(90,452,.9),K.iceberg(520,446,.7),K.snowflake(120,90,1.4),K.snowflake(480,80,1.2),K.snowflake(300,60,1),K.snowflake(560,200,1)],[K.fishy(470,520,.9,-1),K.fishy(130,540,.8)]],
+ ['lion','สิงโต','LION KING','LION','garden',[K.sun(90,90,.95),K.cloud(470,90),K.palm(540,455,.85)],[K.rock(90,500,1),K.rock(470,520,.7),tufts()]],
+ ['fish','ปลาน้อย','LITTLE FISH','FISH','sea',[K.bubble(110,100,18),K.bubble(150,160,12),K.bubble(470,90,16),K.bubble(500,140,10),K.seaweed(60,512,1.1),K.seaweed(520,506,1)],[K.shell(160,540,1),K.starfish(450,545,1,15),K.fishy(480,250,.8,-1)]],
+ ['whale','วาฬน้อย','BLUE WHALE','WHALE','surface',[K.sun(500,90,.9),K.cloud(130,90),K.gull(280,80,1),K.gull(340,120,.8)],[K.fishy(110,520,.8),K.fishy(480,550,.7,-1)]],
+ ['turtle','เต่าน้อย','TURTLE','TURTLE','beach',[K.sun(90,90,.9),K.cloud(450,90),K.palm(540,460,.9)],[K.shell(90,520,1),K.starfish(470,540,1,-10),K.shell(170,560,.7)]],
+ ['octopus','ปลาหมึก','OCTOPUS','OCTOPUS','sea',[K.bubble(100,90,16),K.bubble(130,150,10),K.bubble(500,110,14),K.seaweed(50,512,1),K.seaweed(530,506,1.1),K.fishy(480,250,.8,-1)],[K.rock(130,520,.8),K.starfish(470,545,.9)]],
+ ['snail','หอยทาก','SNAIL','SNAIL','garden',[K.cloud(130,90),K.cloud(450,80,.9),K.drop(90,170,.9),K.drop(150,210,.7),K.drop(470,180,.9),K.drop(520,230,.7),K.mushroom(80,460,.9)],[K.leaf(500,520,1,-15),K.mushroom(540,470,.6),tufts()]],
+ ['butterfly','ผีเสื้อ','BUTTERFLY','BUTTERFLY','garden',[K.sun(510,90,.8),K.cloud(110,90),K.flower(70,370,.9),K.flower(530,380,.9,'pet2'),K.flower(140,410,.6,'pet3'),K.flower(460,420,.6)],[tufts()]],
+ ['dino','ไดโนเสาร์','DINO','DINOSAUR','garden',[K.volcano(480,452,.9),K.palm(70,455,.9),K.cloud(250,70,.7)],[K.rock(500,500,.8),tufts()]],
+ ['unicorn','ยูนิคอร์น','UNICORN','UNICORN','plain',[K.rainbow(300,300,2.2),K.cloud(80,300,.9),K.cloud(560,300,.9),K.star(80,90,1),K.star(520,80,.8),K.heart(460,190,1),K.heart(140,180,.8)],[K.cloud(110,520,1),K.cloud(520,530,.9)]],
+ ['robot','หุ่นยนต์','ROBOT','ROBOT','plain',[K.gear(90,110,1),K.gear(160,60,.6,'gear2'),K.gear(510,120,.9,'gear2'),K.star(470,40,.7),K.nut(80,500,.9),K.nut(520,520,.8)],[]],
+ ['rocket','จรวด','ROCKET','ROCKET','space',[K.planet(90,110,1),K.planet(510,480,1.1,'planet2'),K.moon(500,110,.8),K.star(70,300,.8),K.star(150,460,.7),K.star(540,290,.7),K.star(300,40,.6)],[]],
+ ['car','รถเก๋ง','LITTLE CAR','CAR','road',[K.sun(510,90,.85),K.cloud(120,90),K.tree(60,430,.7),K.tree(540,430,.6),K.house(300,420,.8)],[]],
+ ['cupcake','คัพเค้ก','CUPCAKE','CAKE','party',[K.balloon(90,140,1,'bal1'),K.balloon(150,110,.85,'bal2'),K.balloon(510,130,1,'bal3'),K.confetti([[260,60,'bal2'],[340,90,'bal1'],[420,60,'bal3'],[230,140,'pet2'],[560,250,'bal1'],[40,280,'bal3']])],[K.candy(110,520,1,-20),K.candy(490,530,.9,15),K.heart(300,540,.8)]],
+ ['house','บ้านน้อย','MY HOUSE','HOUSE','garden',[K.sun(90,90,.9),K.cloud(470,80),K.tree(530,452,.85),K.flower(80,400,.7)],[K.fence(30,500,2),K.fence(470,505,2),`<path class="o path" d="M270 460L230 600H370L330 460Z"/>`]]
+];
+const mascot=(id,color)=>{const m=(window.MASCOTS||{})[id]; if(!m) return ''; const svg=(color?m.color:m.line).replace(/#4a3340/g,'#2b2b2b'); const inner=svg.replace(/^<svg[^>]*>/,'').replace(/<\/svg>\s*$/,''); return `<g transform="translate(120 112) scale(.9)" style="--k:1.11">${inner}</g>`};
+const scene=(c,color)=>`<svg class="art ${color?'color':'line'}" viewBox="0 0 600 600" preserveAspectRatio="xMidYMid meet"><defs><clipPath id="c600"><rect width="600" height="600"/></clipPath></defs><g clip-path="url(#c600)">${BG[c[4]]()}${c[5].join('')}${mascot(c[0],color)}${c[6].join('')}</g></svg>`;
+const trace=w=>`<svg viewBox="0 0 ${w.length*62+20} 80"><line x1="0" y1="72" x2="${w.length*62+20}" y2="72" stroke="#cfd6dd" stroke-width="2"/><line x1="0" y1="14" x2="${w.length*62+20}" y2="14" stroke="#e3e8ec" stroke-width="2" stroke-dasharray="6 6"/><text x="10" y="70" font-family="Poppins" font-weight="800" font-size="76" letter-spacing="4" fill="none" stroke="#8a96a3" stroke-width="2.6" stroke-dasharray="5 5">${w}</text></svg>`;
+
+/* ---------- หน้าต่าง ๆ ---------- */
+const T=s=>{const fs=Math.min(100,1500/Math.max(4,[...s].filter(ch=>!/[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]/.test(ch)).length));return `<svg class="ttls" viewBox="0 0 1000 130"><text x="500" y="${65+fs*.36}" text-anchor="middle" font-family="Kanit" font-weight="800" font-size="${fs}" fill="#fff" stroke="#2b2b2b" stroke-width="5" stroke-linejoin="round" paint-order="stroke">${s}</text></svg>`};
+const pages=[];
+const tiles=['cat','bunny','bear','frog','unicorn','dino','octopus','penguin','rocket'].map(id=>`<div class="tile">${scene(CH.find(c=>c[0]===id),true)}</div>`).join('');
+pages.push(`<div class="sheet cover"><div class="frame"><div class="cv1">สมุดระบายสี</div><div class="cv2">การ์ตูนน่ารัก <b>24 ตัว</b></div><div class="cvsub">CUTE COLORING BOOK FOR KIDS · AGES 3–8</div><div class="tiles">${tiles}</div><div class="pills"><span class="pill">ภาพฉากเต็มหน้า</span><span class="pill">เส้นหนา ระบายง่าย</span><span class="pill">มีตัวอย่างสี</span><span class="pill">ฝึกเขียนคำศัพท์</span></div><div class="brand">PAVNO DIGITAL</div></div></div>`);
+const cols=[['แดง','Red'],['ส้ม','Orange'],['เหลือง','Yellow'],['เขียว','Green'],['ฟ้า','Blue'],['ม่วง','Purple'],['ชมพู','Pink'],['น้ำตาล','Brown'],['เทา','Gray'],['ดำ','Black'],['ฟ้าอ่อน','Light blue'],['เขียวเข้ม','Dark green']];
+pages.push(`<div class="sheet"><div class="frame">${T('สีของหนู')}<div class="en">MY COLORS</div><ol class="steps"><li>ระบายวงกลมด้านล่างด้วยสีที่หนูมี แล้วเขียนชื่อสีตาม</li><li>ระบายในเส้นให้ช้า ๆ ไม่ต้องรีบ ไม่มีถูกหรือผิด</li><li>ดูกรอบ "ตัวอย่างสี" ที่มุมขวาล่างได้ หรือจะใช้สีที่ชอบเองก็ได้</li><li>ลากเส้นชื่อภาษาอังกฤษใต้ภาพ เพื่อฝึกเขียนไปด้วย</li></ol><div class="dots">${cols.map(([t,e])=>`<div><i></i><b>${t}</b><small>${e}</small></div>`).join('')}</div><div class="note">สำหรับพ่อแม่และคุณครู: พิมพ์ซ้ำได้ไม่จำกัดสำหรับใช้ในบ้านหรือในห้องเรียนของท่าน ตัวการ์ตูนและฉากทุกภาพออกแบบใหม่โดย PAVNO DIGITAL · Parents &amp; teachers: print as many copies as you need for home or classroom use.</div></div></div>`);
+CH.forEach(c=>pages.push(`<div class="sheet"><div class="frame">${T(c[1])}<div class="en">${c[2]}</div><div class="scene">${scene(c,false)}</div><div class="bottom"><div class="trace"><div class="lab">ลากเส้นชื่อ · Trace the word</div>${trace(c[3])}</div><div><div class="lab">ตัวอย่างสี · Color idea</div><div class="idea">${scene(c,true)}</div></div></div></div></div>`));
+pages.push(`<div class="sheet"><div class="frame">${T('วาดเพื่อนของหนูเอง')}<div class="en">DRAW YOUR OWN FRIEND</div><div class="drawbox"></div><div class="nameline">ชื่อเพื่อนของหนู: ______________________________</div></div></div>`);
+const sm=id=>scene(CH.find(c=>c[0]===id),true);
+pages.push(`<div class="sheet cert"><div class="frame"><h1>เกียรติบัตร</h1><h2>CERTIFICATE OF COLORING</h2><p>มอบให้แก่ · This certificate is presented to</p><div class="ln"></div><p>ระบายสีครบทั้ง 24 ภาพ เก่งมากเลย!<br>You colored all 24 pictures. Great job!</p><div class="row3">${sm('unicorn')}${sm('cat')}${sm('rocket')}</div><p style="margin-top:auto">วันที่ · Date ____________________</p></div></div>`);
+
+if(Q.get('grid')){document.body.innerHTML='<div style="display:grid;grid-template-columns:repeat(8,1fr);gap:6px;padding:6px;width:1600px">'+CH.map(c=>'<div style="border:1px solid #ccc">'+scene(c,false)+'</div><div style="border:1px solid #ccc">'+scene(c,true)+'</div>').join('')+'</div>'; throw 'grid'}
+let show=pages.map((h,i)=>({h,n:i+1}));
+if(SAMPLE) show=show.filter(p=>[1,2,3,10,27].includes(p.n));
+if(SHOT) show=show.filter(p=>p.n===SHOT);
+document.getElementById('book').innerHTML=show.map(p=>{let h=p.h; if(p.n>1) h=h.replace(/<\/div><\/div>$/,`</div><div class="pno">${p.n} · PAVNO Coloring</div></div>`); if(SAMPLE) h=h.replace('<div class="sheet','<div class="sheet').replace(/^<div class="sheet([^"]*)">/,`<div class="sheet$1"><div class="banner">ตัวอย่างฟรี · FREE SAMPLE · ฉบับเต็มที่ pavnodigital.com/learn</div>`); return h}).join('');
+if(SHOT){const s=document.querySelector('.sheet'); const k=580/s.getBoundingClientRect().width; document.body.style.cssText=`width:580px;height:820px;overflow:hidden;margin:0`; s.style.transform=`scale(${k})`; s.style.transformOrigin='0 0'}
+document.title=`PAVNO Coloring ${pages.length} pages`;
+</script>
+<script>document.head.insertAdjacentHTML('beforeend','<style>@page{size:'+(LETTER?'letter':'A4')+';margin:0}</style>')</script>
+</body>
+</html>
