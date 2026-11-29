@@ -91,7 +91,7 @@
     const md = document.querySelector('meta[name=description]'); if (md) md.content = short(p);
     const imgs = [p.image, ...(p.gimgs || Array.from({length: p.gallery || 0}, (_, i) => `/assets/products/${p.id}-g${i + 1}.jpg`))];
     const link = buy(p.id);
-    const usd = {49:'1.99',79:'2.99',89:'3.49',99:'3.79',109:'4.29',169:'6.79'}[p.price];
+    const usd = {49:'1.99',69:'2.69',79:'2.99',89:'3.49',99:'3.79',109:'4.29',169:'6.79'}[p.price];
     pd.innerHTML = `<nav class="crumb"><a href="${L('/')}">หน้าแรก</a> / <a href="${L('/books/')}">สินค้าทั้งหมด</a> / ${esc(p.name)}</nav>
 <div class="pd"><div class="gallery"><div class="main"><img id="gmain" src="${esc(imgs[0])}" alt="${esc(p.name)}" width="580" height="820"></div>
 <div class="thumbs">${imgs.map((s, i) => `<button aria-current="${i === 0}" data-src="${esc(s)}" aria-label="ดูภาพที่ ${i + 1}"><img src="${esc(s)}" alt="" loading="lazy"></button>`).join('')}</div></div>

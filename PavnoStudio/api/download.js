@@ -9,21 +9,27 @@
 
 // ต้องตรงกับ dist/assets/payment-links.js (เพิ่มสินค้าใหม่ต้องเพิ่มทั้งสองที่)
 const PAY_LINKS = {
-  'thai-abc': 'https://buy.stripe.com/5kQ3cu87dcVD2cg3RB5os07',
-  'abc-tracing': 'https://buy.stripe.com/8x23cufzFg7PaIM5ZJ5os08',
-  'hiragana': 'https://buy.stripe.com/aFa5kC87ddZH2cg87R5os09',
-  'kanji-g1': 'https://buy.stripe.com/4gMcN4gDJaNv6swafZ5os0a',
-  'chinese-60': 'https://buy.stripe.com/bJeaEW0ELaNvbMQ73N5os0b',
+  'thai-abc': 'https://buy.stripe.com/5kQ5kCfzF1cVbMQ9bV5os0o',
+  'abc-tracing': 'https://buy.stripe.com/7sY28qevB5tb7wAfAj5os0p',
+  'hiragana': 'https://buy.stripe.com/aFafZg3QXdZH4ko73N5os0s',
+  'kanji-g1': 'https://buy.stripe.com/cNi28qafl7BjbMQ9bV5os0t',
+  'chinese-60': 'https://buy.stripe.com/cNi9AS0ELaNv7wA0Fp5os0r',
   'math-add': 'https://buy.stripe.com/00w6oG3QX1cVcQU1Jt5os0k',
   'math-sub': 'https://buy.stripe.com/14AbJ0fzF9Jr18cgEn5os0l',
   'math-mul': 'https://buy.stripe.com/7sY5kCbjp4p7aIM4VF5os0m',
   'math-div': 'https://buy.stripe.com/dRm9AS4V1f3L6swdsb5os0n',
   'math-bundle': 'https://buy.stripe.com/cNi00ibjp8Fn0481Jt5os0g',
-  'coloring': 'https://buy.stripe.com/cNidR8bjp5tb4ko2Nx5os0h',
+  'coloring': 'https://buy.stripe.com/14A4gyevBf3L4ko2Nx5os0q',
 };
 
-// ลิงก์ราคาเก่า (79 บาท ก่อนลดเป็น 49 บาท) เก็บไว้ให้คนที่จ่ายผ่านลิงก์เก่ายังดาวน์โหลดได้
+// ลิงก์ราคาเก่า (ก่อนลดราคา 28-29 พ.ย. 2026) เก็บไว้ให้คนที่จ่ายผ่านลิงก์เก่ายังดาวน์โหลดได้
 const OLD_PAY_LINKS = {
+  'thai-abc': ['https://buy.stripe.com/5kQ3cu87dcVD2cg3RB5os07'],
+  'abc-tracing': ['https://buy.stripe.com/8x23cufzFg7PaIM5ZJ5os08'],
+  'hiragana': ['https://buy.stripe.com/aFa5kC87ddZH2cg87R5os09'],
+  'kanji-g1': ['https://buy.stripe.com/4gMcN4gDJaNv6swafZ5os0a'],
+  'chinese-60': ['https://buy.stripe.com/bJeaEW0ELaNvbMQ73N5os0b'],
+  'coloring': ['https://buy.stripe.com/cNidR8bjp5tb4ko2Nx5os0h'],
   'math-add': ['https://buy.stripe.com/14A28qfzFf3L18c3RB5os0c'],
   'math-sub': ['https://buy.stripe.com/6oU7sKbjpg7Pg36fAj5os0d'],
   'math-mul': ['https://buy.stripe.com/dRmaEWbjp6xf6sw9bV5os0e'],
