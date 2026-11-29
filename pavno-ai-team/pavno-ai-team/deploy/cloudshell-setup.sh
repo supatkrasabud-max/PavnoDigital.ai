@@ -82,7 +82,7 @@ EXISTING_ENV=""
 if gcloud run services describe "$SERVICE" --region "$REGION" >/dev/null 2>&1; then
   EXISTING_ENV="yes"
 fi
-ENV_VARS="LEDGER_BACKEND=sheets,GOOGLE_SHEET_ID=${SHEET_ID},TIMEZONE=Asia/Bangkok,MODEL_LEAD=claude-sonnet-5-5,MODEL_WORKER=claude-haiku-5-5,FB_PAGE_ID=${FB_PAGE_ID:-61597020621548}"
+ENV_VARS="LEDGER_BACKEND=sheets,GOOGLE_SHEET_ID=${SHEET_ID},TIMEZONE=Asia/Bangkok,MODEL_LEAD=claude-sonnet-5-5,MODEL_WORKER=claude-haiku-5-5,FB_PAGE_ID=${FB_PAGE_ID:-1417829744755086}"
 gcloud run deploy "$SERVICE" --source . --region "$REGION" \
   --allow-unauthenticated --max-instances 1 --memory 512Mi --timeout 900 \
   $( [[ -z "$EXISTING_ENV" ]] && echo "--set-env-vars $ENV_VARS" || echo "--update-env-vars $ENV_VARS" ) \
