@@ -165,8 +165,12 @@ def build_app(team: Team | None = None, line: LineClient | None = None, cfg=sett
     ])
 
 
+# ค่าชั่วคราวที่สคริปต์ติดตั้งใส่ไว้ก่อนมีคีย์จริง (สคริปต์เปิดเผยต่อสาธารณะ จึงห้ามใช้ยืนยันลายเซ็น)
+STRIPE_PLACEHOLDER = "unset"
+
+
 def verify_stripe(secret: str, body: bytes, header: str, tolerance: int = 300) -> bool:
-    if not secret:
+    if not secret or secret == STRIPE_PLACEHOLDER:
         return False
     parts = dict(p.split("=", 1) for p in header.split(",") if "=" in p)
     t, sigs = parts.get("t"), [p.split("=", 1)[1] for p in header.split(",") if p.startswith("v1=")]
