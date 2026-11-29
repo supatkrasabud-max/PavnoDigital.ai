@@ -5,6 +5,7 @@ import hmac
 import json
 import time
 from datetime import date, datetime, timedelta
+from pathlib import Path
 from zoneinfo import ZoneInfo
 from types import SimpleNamespace
 
@@ -15,7 +16,7 @@ from app.agents import Team
 from app.ledger import (SET_DEBT, SET_SAVING_GOAL, CsvBackend, Ledger, format_report, num,
                         period_range, summarize, today)
 from app.line_api import split_text
-from app.main import build_app
+from app.main import STRIPE_PLACEHOLDER, build_app, verify_stripe
 
 
 def cfg(**kw):
@@ -225,6 +226,20 @@ def test_stripe_webhook_records_once(ledger):
     assert "recorded" in r1.json() and "skipped" in r2.json() and bad.status_code == 400
     assert [e["amount"] for e in ledger.entries()] == [299.0]
     assert "299 บาท" in line.sent[0][2]
+
+
+def test_stripe_rejects_placeholder_secret():
+    body, t = b"{}", str(int(time.time()))
+
+    def header(secret):
+        return f"t={t},v1=" + hmac.new(secret.encode(), f"{t}.".encode() + body, hashlib.sha256).hexdigest()
+
+    assert verify_stripe("whsec_real", body, header("whsec_real"))
+    assert not verify_stripe(STRIPE_PLACEHOLDER, body, header(STRIPE_PLACEHOLDER))
+    assert not verify_stripe("", body, header(""))
+    # ต้องตรงกับค่าที่สคริปต์ติดตั้งใส่ไว้
+    script = Path(__file__).parent.parent / "deploy" / "cloudshell-setup.sh"
+    assert f"printf '{STRIPE_PLACEHOLDER}' | put_secret STRIPE_WEBHOOK_SECRET" in script.read_text(encoding="utf-8")
 
 
 def test_cron_report(ledger):
