@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<!--
+  ฝึกเขียน ก-ฮ มีรูปภาพ · v2 (ภาพวาดใหม่ 44 คำ) · A4 54 หน้า
+  สร้าง PDF/รูปด้วย scripts\build-thai-abc-v2.ps1
+  ?sample=1 ฉบับตัวอย่างฟรี · ?shot=N เฉพาะหน้า N ขนาด 580×820 · ?grid=1 ภาพรวม 44 ภาพ
+-->
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;600;800&family=Sarabun:wght@400;700&family=Poppins:wght@500;600;800&display=block" rel="stylesheet">
+<script src="../coloring-v2/mascots.js"></script>
+<script src="art.js"></script>
+<style>
+  @page{size:A4;margin:0}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Kanit',sans-serif;color:#1f2d3a;background:#fff}
+  .sheet{width:210mm;height:297mm;position:relative;overflow:hidden;page-break-after:always;break-after:page;padding:11mm 12mm 9mm;display:flex;flex-direction:column;background:#fff}
+  .banner{position:absolute;top:0;left:0;right:0;height:6.5mm;background:#ff6b6b;color:#fff;font-weight:600;font-size:9pt;display:flex;align-items:center;justify-content:center;z-index:3}
+  .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:3mm}
+  .num{color:#fff;font-weight:600;font-size:11pt;padding:.6mm 4mm;border-radius:6mm}
+  .brand{font-family:Poppins;font-size:9pt;color:#7a8794;letter-spacing:.5pt}
+  .head{display:grid;grid-template-columns:48mm 1fr;gap:6mm;height:52mm}
+  .big{border:0.7mm solid;border-radius:6mm;position:relative;display:flex;align-items:center;justify-content:center}
+  .big svg{width:92%;height:92%}
+  .big .x3{position:absolute;right:2.5mm;bottom:1.5mm;font-size:9pt;color:#44546a}
+  .card{border:0.7mm solid;border-radius:6mm;display:grid;grid-template-columns:44mm 1fr;align-items:center;padding:2mm 5mm 2mm 3mm;gap:4mm}
+  .card svg.art{width:44mm;height:44mm}
+  .card .w{font-size:30pt;font-weight:800;line-height:1.05}
+  .card .r{font-family:Poppins;font-size:11pt;color:#7a8794;margin-top:1mm}
+  .card .hint{font-size:10pt;color:#7a8794;margin-top:2mm}
+  .lbl{font-size:10.5pt;font-weight:600;margin:3.5mm 0 1mm;display:flex;gap:2mm;align-items:center}
+  .lbl i{width:4mm;height:4mm;border-radius:50%;display:inline-block}
+  .row svg{width:100%;height:24mm;display:block}
+  .write svg{width:100%;height:17mm;display:block}
+  .bottom{display:grid;grid-template-columns:78mm 1fr;gap:6mm;margin-top:3mm;flex:1;min-height:0}
+  .colorbox{border:0.5mm dashed #b8c2cc;border-radius:5mm;padding:2mm 3mm;display:flex;flex-direction:column}
+  .colorbox .t{font-size:10.5pt;font-weight:600}
+  .colorbox svg.art{flex:1;width:100%;min-height:0}
+  .wordrows svg{width:100%;height:22mm;display:block}
+  .foot{display:flex;justify-content:space-between;align-items:center;margin-top:2mm}
+  .foot .cheer{display:flex;align-items:center;gap:2mm;font-size:10pt}
+  .foot .cheer svg{width:11mm;height:11mm}
+  .foot .cheer span{border:0.4mm solid #e3d6b8;border-radius:5mm;padding:.5mm 3mm;background:#fffaf0}
+  .stars{font-size:18pt;color:#f2b705;letter-spacing:4mm}
+  .pno{position:absolute;bottom:3mm;left:0;right:0;text-align:center;font-family:Poppins;font-size:8pt;color:#9aa5b1}
+
+  /* ปก */
+  .cover{background:#fff4e2;align-items:center;text-align:center;padding-top:16mm}
+  .cover .b{font-family:Poppins;letter-spacing:6pt;color:#d64a2c;font-weight:600;font-size:12pt}
+  .cover h1{font-size:54pt;line-height:1.1;margin-top:3mm}
+  .cover h2{font-size:84pt;color:#d64a2c;line-height:1}
+  .cover .s{font-size:15pt;margin-top:3mm;line-height:1.5}
+  .cover .e{font-family:Poppins;font-size:10.5pt;color:#7a8794;margin-top:2mm}
+  .cvgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:4mm;margin:7mm 6mm 5mm;width:170mm}
+  .cvgrid div{background:#fff;border-radius:6mm;border:0.6mm solid #2b2b2b;padding:2mm;position:relative}
+  .cvgrid svg{width:100%;height:30mm;display:block}
+  .cvgrid b{position:absolute;left:2.5mm;top:1mm;font-size:16pt;color:#d64a2c}
+  .cvgrid small{display:block;font-size:11pt;font-weight:600}
+  .namebox{background:#fff;border-radius:5mm;padding:4mm 8mm;width:130mm;text-align:left;font-size:13pt;line-height:2.2}
+  .cvfoot{margin-top:auto;font-size:9.5pt;color:#7a8794}
+  .pills{display:flex;justify-content:center;gap:3mm;margin-bottom:5mm}
+  .pill{background:#ffd95a;border:0.5mm solid #2b2b2b;border-radius:10mm;padding:.8mm 4mm;font-weight:600;font-size:11pt}
+
+  /* หน้าข้อความ */
+  .doc h1{font-size:24pt;color:#d64a2c;margin:6mm 0 4mm}
+  .doc p,.doc li{font-size:13pt;line-height:1.75;margin-bottom:2mm}
+  .doc ol{padding-left:7mm}
+  .doc.en p,.doc.en li{font-family:Poppins;font-size:11.5pt}
+
+  /* ตาราง ก-ฮ */
+  .chart{display:grid;grid-template-columns:repeat(6,1fr);gap:2.4mm;margin-top:3mm;flex:1}
+  .chart div{border:0.5mm solid #d5dde5;border-radius:3.5mm;text-align:center;padding:1mm;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .chart svg{width:17mm;height:17mm}
+  .chart b{font-size:17pt;line-height:1;color:#d64a2c}
+  .chart small{font-size:9pt}
+  .title{text-align:center;font-size:26pt;font-weight:800;line-height:1.1}
+  .title small{display:block;font-family:Poppins;font-size:10.5pt;color:#7a8794;font-weight:600;letter-spacing:1pt}
+
+  /* เกมหาตัวอักษร / โยงเส้น */
+  .targets{display:flex;justify-content:center;gap:6mm;margin:4mm 0}
+  .targets div{border:0.6mm solid;border-radius:4mm;padding:1mm 5mm;font-size:13pt}
+  .targets b{font-size:22pt;margin-right:2mm}
+  .hunt{display:grid;grid-template-columns:repeat(9,1fr);gap:1.5mm;font-family:Sarabun;font-size:25pt;text-align:center;flex:1;align-content:space-around}
+  .match{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:0 40mm;align-content:space-around;padding:0 6mm}
+  .match .L,.match .R{display:flex;align-items:center;gap:3mm;height:34mm}
+  .match .L{justify-content:flex-end}.match .R{justify-content:flex-start}
+  .match .L b{font-family:Sarabun;font-size:44pt;border:0.6mm solid #b8c2cc;border-radius:4mm;width:28mm;text-align:center;line-height:1.3}
+  .match svg{width:30mm;height:30mm}
+  .match i{width:4mm;height:4mm;border-radius:50%;background:#2b2b2b;display:inline-block}
+  .match .R span{font-size:13pt}
+  .fav{flex:1;border:0.6mm dashed #b8c2cc;border-radius:6mm;margin:4mm 0}
+  .cert{border:2.2mm solid #f2b705;border-radius:8mm;flex:1;text-align:center;padding:10mm;background:#fffdf3;display:flex;flex-direction:column;align-items:center}
+  .cert h1{font-size:48pt;color:#e0a100}
+  .cert h2{font-family:Poppins;letter-spacing:3pt;color:#7a8794;font-size:14pt}
+  .cert p{font-size:16pt;margin-top:8mm;line-height:1.6}
+  .cert .ln{border-bottom:0.5mm solid #2b2b2b;width:120mm;height:14mm;margin-top:8mm}
+  .cert .row3{display:flex;gap:6mm;margin-top:auto}
+  .cert .row3 svg{width:36mm;height:36mm}
+
+  /* ภาพ */
+  .art .o{stroke:#2b2b2b;stroke-width:5px;stroke-linejoin:round;stroke-linecap:round}
+  .art .d{fill:none;stroke:#2b2b2b;stroke-width:3.5px;stroke-linejoin:round;stroke-linecap:round}
+  .art .l{fill:none;stroke:#2b2b2b;stroke-width:5px;stroke-linejoin:round;stroke-linecap:round}
+  .art .eye{fill:#2b2b2b}.art .hi{fill:#fff}
+  .line .o{fill:#fff}.line .blush{fill:none}
+  .line .spot circle,.line .spot2 circle{fill:#fff;stroke:#2b2b2b;stroke-width:3px}
+  .color{--snake:#7ed06b;--ringc:#ffd23f}
+  .color .blush{fill:#ffb3c1}
+  .color .white{fill:#fff}.color .red{fill:#ff5a5a}.color .beak{fill:#ffa23a}.color .brown{fill:#b4793f}.color .nest{fill:#c98a52}
+  .color .egg1{fill:#fff3d6}.color .egg2{fill:#d7f0ff}.color .egg3{fill:#fffaf0}.color .chick{fill:#ffe066}.color .spot circle{fill:#f4b860}
+  .color .glass{fill:#e9f7ff}.color .water{fill:#8fd4ff}.color .water2{fill:#bfe9ff}.color .cap{fill:#ff6b6b}.color .label{fill:#fff}.color .heart{fill:#ff6b8b}
+  .color .horn{fill:#f3e3c3}.color .gray{fill:#a9b1bb}.color .muzzle{fill:#d9dde2}.color .gold{fill:#ffcc33}.color .gold2{fill:#f2a900}
+  .color .snake2{fill:#7ed06b}.color .spot2 circle{fill:#4ea84a}.color .plate{fill:#e8f1f8}.color .plate2{fill:#fff}.color .yolk{fill:#ffc229}
+  .color .metal{fill:#c5ccd4}.color .trunk{fill:#b07a4a}.color .canopy{fill:#6cc25a}.color .gem{fill:#e53950}.color .gem2{fill:#2fa36b}.color .gem3{fill:#9fe6ff}
+  .color .wood{fill:#c8894e}.color .lotus{fill:#ff9fc0}.color .shirt1{fill:#5b8def}.color .shirt2{fill:#ffb347}.color .shirt3{fill:#8fd4ff}.color .pants{fill:#4a5d7a}
+  .color .hair{fill:#3b2b24}.color .skin{fill:#ffd9b8}.color .dress{fill:#ff8fb1}.color .green{fill:#2fa36b}.color .robe{fill:#ff9f1c}.color .beard{fill:#fff}
+  .color .army{fill:#6b8e4e}.color .star{fill:#ffd23f}.color .tiger{fill:#ffb347}.color .tooth{fill:#fff}.color .ball{fill:#ff6b6b}.color .pet1{fill:#ff8fb1}
+  .color .bag{fill:#ffd36e}.color .flagr{fill:#e23b3b}.color .flagb{fill:#2b4ca8}.color .grass{fill:#a8e07a}.color .pinkin{fill:#ffb3c1}
+  .color .leaf{fill:#6cc25a}.color .leaf2{fill:#a8e07a}.color .wing{fill:#cdefff}.color .bee{fill:#ffd23f}.color .dark{fill:#2b2b2b}
+  .color .pot{fill:#ff8a5c}.color .lid{fill:#ffb08a}.color .flower2{fill:#fff3a8}.color .brush{fill:#5b8def}.color .sail{fill:#ff7a5c}
+  .color .mane{fill:#5a3a22}.color .giant{fill:#6fcf97}.color .banana{fill:#ffe066}.color .roof{fill:#e85d3f}.color .step{fill:#d9c3a0}
+  .color .orange{fill:#ff9f43}.color .kite{fill:#ff6b8b}.color .basin{fill:#9fd8ff}.color .bubble{fill:#f2fbff}
+</style>
+</head>
+<body>
+<div id="book"></div>
+<script>
+const Q=new URLSearchParams(location.search), SAMPLE=Q.get('sample')==='1', SHOT=+Q.get('shot')||0;
+const COLORS=['#ef8a5d','#5aa9d6','#7cc06a','#e8b84a','#a98ed6','#e57b9f'];
+const TINT=['#fdf0ea','#eaf4fa','#eef8eb','#fdf6e6','#f3effa','#fcedf2'];
+const W=window.WORDS, ART=window.ART;
+
+if(Q.get('grid')){document.body.innerHTML='<div style="display:grid;grid-template-columns:repeat(11,1fr);gap:4px;width:1600px;padding:4px">'+W.map(w=>`<div style="border:1px solid #ddd;text-align:center;font:12px Kanit">${ART(w[4],true)}${ART(w[4],false)}<div>${w[0]} ${w[1]}</div></div>`).join('')+'</div>';throw 'grid'}
+
+const dashed=(t,size,color,dash='5 4',x=50,y=60,anchor='middle',sw=1.8)=>`<text x="${x}%" y="${y}%" text-anchor="${anchor}" dominant-baseline="middle" font-family="Sarabun" font-weight="400" font-size="${size}" fill="none" stroke="${color}" stroke-width="${sw}" stroke-dasharray="${dash}" stroke-linejoin="round">${t}</text>`;
+const rowSvg=(ch,solid=true,n=8,h=110,fs=84)=>{let s=`<svg viewBox="0 0 800 ${h}"><line x1="0" y1="${h-22}" x2="800" y2="${h-22}" stroke="#9fb0c2" stroke-width="2"/><line x1="0" y1="24" x2="800" y2="24" stroke="#d3dce6" stroke-width="2" stroke-dasharray="8 6"/>`;
+  for(let i=0;i<n;i++){const x=50+i*100; s+= (i===0&&solid)?`<text x="${x}" y="${h-24}" text-anchor="middle" font-family="Sarabun" font-weight="700" font-size="${fs}" fill="#1f2d3a">${ch}</text>`:`<text x="${x}" y="${h-24}" text-anchor="middle" font-family="Sarabun" font-size="${fs}" fill="none" stroke="#8a96a3" stroke-width="1.6" stroke-dasharray="4 3">${ch}</text>`}
+  return s+'</svg>'};
+const wordRow=(w,solid)=>{const n=w.length>3?2:3; let s=`<svg viewBox="0 0 600 110"><line x1="0" y1="88" x2="600" y2="88" stroke="#9fb0c2" stroke-width="2"/><line x1="0" y1="24" x2="600" y2="24" stroke="#d3dce6" stroke-width="2" stroke-dasharray="8 6"/>`;
+  for(let i=0;i<n;i++){const x=(i+.5)*600/n; s+=(i===0&&solid)?`<text x="${x}" y="86" text-anchor="middle" font-family="Sarabun" font-weight="700" font-size="72" fill="#1f2d3a">${w}</text>`:`<text x="${x}" y="86" text-anchor="middle" font-family="Sarabun" font-size="72" fill="none" stroke="#8a96a3" stroke-width="1.5" stroke-dasharray="4 3">${w}</text>`}
+  return s+'</svg>'};
+const writeLine=()=>`<svg viewBox="0 0 800 70"><line x1="0" y1="56" x2="800" y2="56" stroke="#9fb0c2" stroke-width="2"/><line x1="0" y1="10" x2="800" y2="10" stroke="#d3dce6" stroke-width="2" stroke-dasharray="8 6"/></svg>`;
+const CHEER=['เก่งมาก!','Great job!','สุดยอด!','Well done!','ยอดเยี่ยม!','Keep going!'];
+const MINI=['cat','bunny','puppy','duck','turtle','butterfly','bear','frog','penguin','owl','fish','unicorn'];
+const miniMascot=id=>{const m=window.MASCOTS[id];return m.color.replace(/#4a3340/g,'#2b2b2b')};
+
+const pages=[];
+// 1 ปก
+pages.push(`<div class="sheet cover"><div class="b">PAVNO DIGITAL</div><h1>ฝึกเขียน</h1><h2>ก - ฮ</h2><div class="s">พยัญชนะไทย 44 ตัว · ลากเส้น เขียนเอง ระบายสีภาพ<br>สำหรับเด็ก 4–7 ปี และเตรียมขึ้น ป.1</div><div class="e">Thai Alphabet Tracing Workbook · 44 consonants with pictures and English meanings</div>
+<div class="cvgrid">${[0,1,9,20,26,32,35,43].map(i=>`<div><b>${W[i][0]}</b>${ART(W[i][4],true)}<small>${W[i][1]}</small></div>`).join('')}</div>
+<div class="pills"><span class="pill">ภาพวาดใหม่ทุกตัว</span><span class="pill">ลากเส้น → เขียนเอง</span><span class="pill">มีเกมทบทวน</span></div>
+<div class="namebox">ชื่อ ________________________________<br>ชั้น / ห้อง ____________________________</div>
+<div class="cvfoot">54 หน้า · พิมพ์ขนาด A4 · พิมพ์ซ้ำได้ไม่จำกัดในครอบครัวหรือห้องเรียนของผู้ซื้อ</div></div>`);
+// 2 คำแนะนำไทย
+pages.push(`<div class="sheet doc"><h1>วิธีใช้สมุดเล่มนี้ (สำหรับพ่อแม่และคุณครู)</h1>
+<p>สมุดเล่มนี้พาเด็กรู้จักพยัญชนะไทย 44 ตัว ตัวละ 1 หน้า แต่ละหน้ามีภาพของคำประจำตัวอักษร คำอ่าน และความหมายภาษาอังกฤษ</p>
+<ol><li>ฝึกวันละ 1–2 ตัว ครั้งละ 10–15 นาที</li><li>ให้ลูกใช้นิ้วลากตามตัวอักษรใหญ่ 3 รอบ พร้อมพูดชื่อตัวอักษรออกเสียง</li><li>เขียนตัวอักษรไทยโดยเริ่มจากหัว (วงกลมเล็ก) และพยายามไม่ยกดินสอ</li><li>ลากเส้นตามรอยประ 3 แถว แล้วลองเขียนเองในบรรทัดว่าง</li><li>ระบายสีภาพในกรอบด้านล่าง แล้วลากเส้นเขียนคำ</li><li>ทำหน้าทบทวน (หาตัวอักษรและโยงเส้น) และรับเกียรติบัตรท้ายเล่ม</li></ol>
+<p>ตัว ฃ และ ฅ ไม่ใช้ในการเขียนปัจจุบันแล้ว แต่ยังท่องอยู่ในพยัญชนะ 44 ตัว</p>
+<p><b>การพิมพ์:</b> กระดาษ A4 เลือก "พอดีหน้า" พิมพ์ได้ไม่จำกัดสำหรับครอบครัวหรือห้องเรียนของผู้ซื้อ กรุณาอย่าแชร์หรือขายต่อไฟล์</p></div>`);
+// 3 คำแนะนำอังกฤษ
+pages.push(`<div class="sheet doc en"><h1>For parents &amp; teachers (English)</h1>
+<p>This workbook teaches the 44 Thai consonants (ก–ฮ). Each page shows the letter, its traditional name word with a new picture, a simple romanization and the English meaning, e.g. ก ไก่ <i>gor gai · chicken</i>.</p>
+<ol><li>Practise 1–2 letters a day for 10–15 minutes.</li><li>Trace the big dotted letter with a finger 3 times while saying its name aloud.</li><li>Thai letters are usually written starting from the small loop (the "head"), without lifting the pencil.</li><li>Trace the dotted rows, then write the letter on the empty line.</li><li>Colour the picture in the box and trace the word.</li><li>Use the review pages (letter hunt and matching) and finish with the certificate.</li></ol>
+<p>Romanization is a simplified learner guide, not an official transcription. Letters ฃ and ฅ are no longer used in modern writing but are still recited in the 44-letter alphabet.</p>
+<p><b>Printing:</b> A4, "fit to page". You may print unlimited copies for your own family or classroom. Please do not share or resell the file.</p></div>`);
+// 4 ตาราง ก-ฮ
+pages.push(`<div class="sheet"><div class="title">พยัญชนะไทย 44 ตัว<small>THAI CONSONANTS CHART</small></div><div class="chart">${W.map(w=>`<div><b>${w[0]}</b>${ART(w[4],true)}<small>${w[1]}</small></div>`).join('')}${['cat','bunny','duck','frog'].map(id=>`<div style="border:none">${miniMascot(id).replace('<svg','<svg style="width:20mm;height:20mm"')}</div>`).join('')}</div></div>`);
+// 5-48 หน้าตัวอักษร
+W.forEach((w,i)=>{const c=COLORS[i%6], t=TINT[i%6];
+ pages.push(`<div class="sheet"><div class="top"><span class="num" style="background:${c}">${i+1}/44</span><span class="brand">PAVNO DIGITAL</span></div>
+ <div class="head"><div class="big" style="border-color:${c};background:${t}"><svg viewBox="0 0 200 200">${/[ญฎฏฐ]/.test(w[0])?dashed(w[0],140,'#1f2d3a','6 5',50,42,'middle',2.2):dashed(w[0],190,'#1f2d3a','6 5',50,58,'middle',2.4)}</svg><span class="x3">ใช้นิ้วลากตาม 3 รอบ</span></div>
+ <div class="card" style="border-color:${c}">${ART(w[4],true)}<div><div class="w"><span style="color:${c}">${w[0]}</span> ${w[1]}</div><div class="r">${w[2]} · ${w[3]}</div><div class="hint">${w[0]} เป็นตัวอักษรตัวที่ ${i+1} ใน 44 ตัว</div></div></div></div>
+ <div class="lbl"><i style="background:${c}"></i>ลากเส้นตามรอยประ · Trace</div><div class="row">${rowSvg(w[0])}</div><div class="row">${rowSvg(w[0],false)}</div><div class="row">${rowSvg(w[0],false)}</div>
+ <div class="lbl"><i style="background:${c}"></i>เขียนเอง · Write on your own</div><div class="write">${writeLine()}</div>
+ <div class="bottom"><div class="colorbox"><div class="t" style="color:${c}">ระบายสีภาพ ${w[1]}</div>${ART(w[4],false)}</div><div><div class="lbl" style="margin-top:0"><i style="background:${c}"></i>เขียนคำ ${w[1]}</div><div class="wordrows">${wordRow(w[1],true)}${wordRow(w[1],false)}</div></div></div>
+ <div class="foot"><div class="cheer">${miniMascot(MINI[i%MINI.length])}<span>${CHEER[i%CHEER.length]}</span></div><div class="stars">☆☆☆</div></div></div>`)});
+// 49-50 หาตัวอักษร
+function rnd(seed){let s=seed;return()=>((s=(s*9301+49297)%233280)/233280)}
+const huntPage=(targets,seed,no)=>{const r=rnd(seed), others=W.map(w=>w[0]).filter(x=>!targets.includes(x)); const cells=[]; const counts=targets.map((t,k)=>4+k); targets.forEach((t,k)=>{for(let j=0;j<counts[k];j++)cells.push(t)}); while(cells.length<63)cells.push(others[Math.floor(r()*others.length)]); for(let i=cells.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[cells[i],cells[j]]=[cells[j],cells[i]]}
+ return `<div class="sheet"><div class="title">ทบทวน ${no}: หาตัวอักษร<small>LETTER HUNT · ระบายวงกลมรอบตัวอักษรที่กำหนด แล้วนับว่ามีกี่ตัว</small></div><div class="targets">${targets.map((t,k)=>`<div style="border-color:${COLORS[k]}"><b style="color:${COLORS[k]}">${t}</b> มี ____ ตัว</div>`).join('')}</div><div class="hunt">${cells.map(x=>`<div>${x}</div>`).join('')}</div><div class="foot"><div class="cheer">${miniMascot('owl')}<span>เฉลย: ${targets.map((t,k)=>`${t} = ${counts[k]}`).join(' · ')}</span></div><div class="stars">☆☆☆</div></div></div>`};
+pages.push(huntPage(['ก','ด','บ'],7,1)); pages.push(huntPage(['ม','ส','อ'],11,2));
+// 51-52 โยงเส้น
+const matchPage=(idx,order,no)=>`<div class="sheet"><div class="title">ทบทวน ${no+2}: โยงเส้นจับคู่<small>MATCHING · ลากเส้นจากตัวอักษรไปหาภาพที่ขึ้นต้นด้วยตัวนั้น</small></div><div class="match">${idx.map((ix,k)=>`<div class="L"><b>${W[ix][0]}</b><i></i></div><div class="R"><i></i>${ART(W[idx[order[k]]][4],false)}<span>${W[idx[order[k]]][1]}</span></div>`).join('')}</div></div>`;
+pages.push(matchPage([0,6,9,20,26,32],[3,0,5,1,4,2],1)); pages.push(matchPage([24,27,35,39,40,43],[2,5,0,4,1,3],2));
+// 53 ตัวที่ชอบ
+pages.push(`<div class="sheet"><div class="title">ตัวอักษรที่หนูชอบที่สุด<small>MY FAVOURITE LETTER</small></div><div class="lbl">เขียนตัวอักษรที่ชอบ แล้ววาดภาพคำที่ขึ้นต้นด้วยตัวนั้น</div><div class="fav"></div><div class="lbl">เขียนชื่อของหนู · Write your name</div><div class="write">${writeLine()}${writeLine()}</div></div>`);
+// 54 เกียรติบัตร
+pages.push(`<div class="sheet"><div class="cert"><h1>เกียรติบัตร</h1><h2>CERTIFICATE</h2><p>มอบให้แก่ · This certificate is presented to</p><div class="ln"></div><p>ฝึกเขียนพยัญชนะไทยครบ ก - ฮ ทั้ง 44 ตัว<br>You have practised all 44 Thai consonants!</p><div class="row3">${ART('kai',true)}${ART('chang',true)}${ART('nokhuk',true)}</div><p>วันที่ · Date ____________________</p></div></div>`);
+
+let show=pages.map((h,i)=>({h,n:i+1}));
+if(SAMPLE) show=show.filter(p=>[1,3,18,35].includes(p.n));
+if(SHOT) show=show.filter(p=>p.n===SHOT);
+document.getElementById('book').innerHTML=show.map(p=>{let h=p.h; if(p.n>1) h=h.replace(/<\/div>$/,`<div class="pno">${p.n} · PAVNO ก-ฮ</div></div>`); if(SAMPLE) h=h.replace(/^<div class="sheet([^"]*)">/,`<div class="sheet$1"><div class="banner">ตัวอย่างฟรี · FREE SAMPLE · ฉบับเต็มที่ pavnodigital.com/learn</div>`); return h}).join('');
+if(SHOT){const s=document.querySelector('.sheet'); const k=580/s.getBoundingClientRect().width; document.body.style.cssText='width:580px;height:820px;overflow:hidden;margin:0'; s.style.transform=`scale(${k})`; s.style.transformOrigin='0 0'}
+document.title=`PAVNO Thai ABC ${pages.length} pages`;
+</script>
+</body>
+</html>
