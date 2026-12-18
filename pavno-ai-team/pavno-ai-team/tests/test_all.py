@@ -537,3 +537,76 @@ def test_daily_cron_imports_and_reminds_ceo(ledger):
     ami = [m for m in line.sent if m[2].startswith("Ami:")]
     assert ami and ami[0][1] == "U_CEO" and "รออนุมัติทั้งหมด" in ami[0][2]
     assert len(ledger.pipeline("Facebook")) == len(load_drafts())
+
+# ------------------------------------------------------------------ Amulet999 -> สมุดบัญชีรถและบ้าน
+
+from app.amulet import SOURCE as AMULET_SOURCE, TX_HEAD as CARHOME_HEAD, WALLET as AMULET_WALLET
+from app.amulet import AmuletBook, _CsvBook
+
+
+@pytest.fixture
+def amulet(tmp_path):
+    return AmuletBook(_CsvBook(str(tmp_path / "carhome")))
+
+
+def test_amulet_row_matches_finance_app(amulet, tmp_path):
+    """แถวที่บอทเขียนต้องตรง 12 คอลัมน์ของแท็บ รายการ ในแอปบัญชีรถและบ้าน และแอปแก้/ลบได้"""
+    r = amulet.add("income", "ขายพระเครื่อง", 597, "เหรียญหลวงปู่ทวด 3 องค์ โอน", on_date="2026-12-18")
+    with open(tmp_path / "carhome" / "รายการ.csv", encoding="utf-8") as f:
+        rows = list(csv.reader(f))
+    assert rows[0] == CARHOME_HEAD and len(rows[1]) == 12
+    row = rows[1]
+    assert row[0] == r["id"] and row[0].startswith("t") and len(row[0]) == 13  # แอปรับ ^t[a-z0-9]{6,20}$
+    assert row[1:7] == ["2026-12-18", "รายรับ", AMULET_WALLET, "", "ขายพระเครื่อง", "597.0"]
+    assert row[8] == "เหรียญหลวงปู่ทวด 3 องค์ โอน" and row[11] == AMULET_SOURCE
+
+
+def test_amulet_rejects_bad_category_and_duplicates(amulet):
+    with pytest.raises(ValueError, match="ขายพระเครื่อง"):
+        amulet.add("income", "ขายรถมือสอง", 249, "ผิดหมวด")
+    with pytest.raises(ValueError):
+        amulet.add("expense", "ค่ายิง Ads พระเครื่อง", 0, "ศูนย์บาท")
+    amulet.add("expense", "ค่ายิง Ads พระเครื่อง", 200, "แอดเหรียญ 18 ธ.ค.")
+    with pytest.raises(ValueError, match="บันทึกไปแล้ว"):
+        amulet.add("expense", "ค่ายิง Ads พระเครื่อง", 200, "แอดเหรียญ 18 ธ.ค.")
+
+
+def test_amulet_summary_only_counts_amulet_wallet(amulet):
+    amulet.add("income", "ขายพระเครื่อง", 1245, "COD 5 องค์")
+    amulet.add("expense", "ค่าส่ง/กล่องพระ", 320, "8 กล่อง")
+    # รายการของกระเป๋าอื่น (รถ) ที่แอปบันทึกไว้ ต้องไม่ถูกนับ
+    amulet.b.append("รายการ", ["tabc123456789", today().isoformat(), "รายรับ", "ธุรกิจรถยนต์", "",
+                               "ขายรถมือสอง", 300000, "", "", "", "", "แอป"])
+    s = amulet.summary(*period_range("this_month"))
+    assert s["income"] == 1245 and s["expense"] == 320 and s["net"] == 925 and s["entries"] == 2
+
+
+def test_amulet_missing_wallet_is_reported(tmp_path):
+    book = _CsvBook(str(tmp_path / "c2"))
+    with open(tmp_path / "c2" / "กระเป๋าเงิน.csv", "w", newline="", encoding="utf-8") as f:
+        csv.writer(f).writerows([["กระเป๋าเงิน", "ยอดยกมา"], ["ธุรกิจรถยนต์", 0]])
+    with pytest.raises(ValueError, match="ยังไม่มีกระเป๋า"):
+        AmuletBook(book).add("income", "ขายพระเครื่อง", 199, "1 องค์")
+
+
+def test_yuki_records_amulet_sale_via_line(ledger, amulet):
+    claude = FakeClaude([("add_amulet_entry", {"kind": "income", "category": "ขายพระเครื่อง",
+                                               "amount": 597, "note": "เหรียญ 3 องค์ โอน"}),
+                         "บันทึกแล้วค่ะ"])
+    team = Team(claude, ledger, cfg(), amulet=amulet)
+    out = team.handle("Yuki ขายเหรียญ Amulet999 โอน 3 องค์ 597", "U_CEO", "U_CEO", False)
+    assert out == "Yuki: บันทึกแล้วค่ะ"
+    assert [e["amount"] for e in amulet.entries()] == [597]
+    assert ledger.entries() == []  # ไม่ลงชีต PAVNO บัญชี
+    tool_result = claude.calls[1]["messages"][-1]["content"][0]["content"]
+    assert "สมุดบัญชีรถและบ้าน" in tool_result
+    assert "597 บาท" in team.handle("สรุปพระ", "U_CEO", "U_CEO", False)
+
+
+def test_amulet_book_is_ceo_only(ledger, amulet):
+    claude = FakeClaude([("add_amulet_entry", {"kind": "income", "category": "ขายพระเครื่อง",
+                                               "amount": 199, "note": "1 องค์"}), "ทำไม่ได้ค่ะ"])
+    team = Team(claude, ledger, cfg(ALLOWED_USER_IDS=["U_CEO", "U_STAFF"]), amulet=amulet)
+    team.handle("Yuki ขายพระ 199", "U_STAFF", "G1", True)
+    assert amulet.entries() == []
+    assert "เฉพาะ CEO" in team.handle("สรุปพระ", "U_STAFF", "U_STAFF", False)

@@ -83,6 +83,8 @@ if gcloud run services describe "$SERVICE" --region "$REGION" >/dev/null 2>&1; t
   EXISTING_ENV="yes"
 fi
 ENV_VARS="LEDGER_BACKEND=sheets,GOOGLE_SHEET_ID=${SHEET_ID},TIMEZONE=Asia/Bangkok,MODEL_LEAD=claude-sonnet-5-5,MODEL_WORKER=claude-haiku-5-5,FB_PAGE_ID=${FB_PAGE_ID:-1417829744755086}"
+# สมุด "บัญชีรถและบ้าน" (กระเป๋า Amulet999): รันด้วย  CARHOME_SHEET_ID=<รหัสชีต> bash deploy/cloudshell-setup.sh
+[[ -n "${CARHOME_SHEET_ID:-}" ]] && ENV_VARS="${ENV_VARS},CARHOME_SHEET_ID=${CARHOME_SHEET_ID}"
 gcloud run deploy "$SERVICE" --source . --region "$REGION" \
   --allow-unauthenticated --max-instances 1 --memory 512Mi --timeout 900 \
   $( [[ -z "$EXISTING_ENV" ]] && echo "--set-env-vars $ENV_VARS" || echo "--update-env-vars $ENV_VARS" ) \
@@ -121,6 +123,9 @@ cat <<EOF
     (จนกว่าจะตั้ง CEO_USER_ID ใครที่แอดบอทก็คุยได้ ให้ตั้งทันที)
  4) ถ้าใช้กลุ่ม LINE: เชิญบอทเข้ากลุ่ม พิมพ์ groupid แล้วตั้ง LINE_GROUP_ID แบบเดียวกัน
     ถ้าไม่ตั้ง รายงานอัตโนมัติจะส่งเข้าแชต 1:1 ของ CEO
+ 5) ให้ Yuki ลงบัญชีพระเครื่องในสมุด "บัญชีรถและบ้าน": แชร์ชีตของแอปนั้นให้อีเมลในข้อ 1 เป็น Editor
+    แล้วรัน  CARHOME_SHEET_ID=<รหัสชีต> bash deploy/cloudshell-setup.sh
+    (ตอนนี้ CARHOME_SHEET_ID = ${CARHOME_SHEET_ID:-ยังไม่ได้ตั้ง})
 
 ทดสอบรายงานทันที:  curl "${URL}/cron/daily?key=\$(gcloud secrets versions access latest --secret CRON_SECRET)"
 EOF

@@ -5,6 +5,7 @@ import json
 import re
 from collections import defaultdict, deque
 
+from .amulet import WALLET as AMULET_WALLET, AmuletBook, format_amulet, make_amulet_book
 from .ledger import (KINDS, SET_DEBT, SET_SAVING_GOAL, Ledger, baht, format_report,
                      period_range, today)
 from .facebook import HELP_FB, Social
@@ -76,6 +77,14 @@ YUKI_SYSTEM = f"""คุณคือ Yuki เจ้าหน้าที่ก�
   อุปกรณ์, ค่าพิมพ์และค่าส่ง, ค่าอินเทอร์เน็ตและโทรศัพท์, ภาษี, รายจ่ายอื่น
   รายรับ = ขายไฟล์ PDF (เว็บ/Stripe), ขาย Etsy, ค่าคอม Shopee Affiliate, ค่าคอม TikTok Affiliate, บริการ IT / รับจ้าง, รายรับอื่น
   เงินเก็บ = เงินเก็บบริษัท, เงินสำรองฉุกเฉิน, กันไว้จ่ายภาษี / ลงทุน = ต่อยอดธุรกิจ
+- ธุรกิจพระเครื่อง Amulet999 (ขายพระ/เหรียญ ซื้อพระเข้าสต๊อก ค่าแอดพระ ค่าส่ง/กล่องพระ) ไม่ใช่ของ PAVNO
+  ให้บันทึกด้วย add_amulet_entry เท่านั้น (ลงสมุด "บัญชีรถและบ้าน" กระเป๋า ธุรกิจพระเครื่อง (Amulet999)) ห้ามใช้ add_entry
+  และดูยอดด้วย get_amulet_summary
+  หมวดพระ: รายรับ = ขายพระเครื่อง, ค่าส่งที่ลูกค้าจ่าย (พระ) / รายจ่าย = ซื้อพระเข้าสต๊อก, ค่ายิง Ads พระเครื่อง,
+  ค่าส่ง/กล่องพระ, ค่าใช้จ่ายพระเครื่องอื่นๆ (ถ้า tool แจ้งรายชื่อหมวดจริง ให้ใช้ตามนั้น)
+  ใส่จำนวนองค์และช่องทางชำระ (โอน/COD) ในบันทึกช่วยจำทุกครั้ง เช่น "เหรียญหลวงปู่ทวด 3 องค์ โอน"
+  เงินเก็บปลายทาง (COD) บันทึกเป็นรายรับเมื่อขนส่งโอนเงินคืนแล้วเท่านั้น ถ้าขนส่งหักค่าธรรมเนียม COD
+  ให้บันทึกยอดขายเต็ม แล้วบันทึกค่าธรรมเนียมเป็นรายจ่าย ค่าใช้จ่ายพระเครื่องอื่นๆ
 - คุณไม่มีสิทธิ์จ่ายเงินจริง และไม่ใช่ผู้ทำบัญชีตามกฎหมาย งบการเงินประจำปีต้องให้นักบัญชีที่ขึ้นทะเบียนรับรอง
 ผู้สั่งงานตอนนี้ {{who}}
 {STYLE}"""
@@ -129,6 +138,20 @@ YUKI_TOOLS = [
      "input_schema": {"type": "object", "properties": {
          "approval_id": {"type": "string"}, "approve": {"type": "boolean"}},
          "required": ["approval_id", "approve"]}},
+    {"name": "add_amulet_entry",
+     "description": f"บันทึกรายรับ/รายจ่ายธุรกิจพระเครื่อง ลงสมุดบัญชีรถและบ้าน กระเป๋า {AMULET_WALLET} (CEO เท่านั้น)",
+     "input_schema": {"type": "object", "properties": {
+         "kind": {"type": "string", "enum": ["income", "expense"], "description": "income=รายรับ expense=รายจ่าย"},
+         "category": {"type": "string", "description": "หมวดพระเครื่อง เช่น ขายพระเครื่อง, ค่ายิง Ads พระเครื่อง"},
+         "amount": {"type": "number", "description": "จำนวนเงินบาท ค่าบวก"},
+         "note": {"type": "string", "description": "บันทึกช่วยจำ: สินค้า จำนวนองค์ โอน/COD"},
+         "date": {"type": "string", "description": "YYYY-MM-DD ไม่ใส่ = วันนี้"}},
+         "required": ["kind", "category", "amount", "note"]}},
+    {"name": "get_amulet_summary", "description": f"สรุปรายรับรายจ่ายกระเป๋า {AMULET_WALLET} ตามช่วงเวลา (CEO เท่านั้น)",
+     "input_schema": {"type": "object", "properties": {
+         "period": {"type": "string",
+                    "enum": ["today", "yesterday", "this_week", "last_week", "this_month", "last_month", "all"]}},
+         "required": ["period"]}},
 ]
 
 AMI_TOOLS = [
@@ -151,6 +174,12 @@ HELP = """คำสั่งที่ใช้ได้ (แชต 1:1 กับ
 • Yuki ได้ค่าคอม Shopee 1,250 บาท
 • Yuki จ่ายค่าโฆษณา TikTok 300
 • Yuki โอนเข้าเงินเก็บบริษัท 2,000
+
+พระเครื่อง Amulet999 (ลงสมุดบัญชีรถและบ้าน กระเป๋า Amulet999):
+• Yuki ขายเหรียญ Amulet999 โอน 3 องค์ 597
+• Yuki รับเงิน COD Amulet999 5 องค์ 1,245 หักค่าธรรมเนียม 37
+• Yuki จ่ายค่าแอดพระ 200 / Yuki จ่ายค่าส่งพระ 8 กล่อง 320
+• สรุปพระ  (เดือนนี้ ไม่เสียค่า AI) · สรุปพระวันนี้
 
 ตั้งเป้า:
 • Yuki ตั้งเป้าทุกเดือน รายรับ 30,000 กำไร 15,000 เงินเก็บ 5,000
@@ -189,13 +218,28 @@ class CeoOnly(Exception):
 
 
 class Team:
-    def __init__(self, client, ledger: Ledger, settings):
+    def __init__(self, client, ledger: Ledger, settings, amulet: AmuletBook | None = None):
         self.client = client
         self.ledger = ledger
         self.s = settings
         self.history: dict[str, deque] = defaultdict(lambda: deque(maxlen=12))
         self.pipes = Pipelines(client, ledger, settings)
         self.social = Social(ledger, settings)
+        self._amulet = amulet
+
+    @property
+    def amulet(self) -> AmuletBook:
+        """เปิดสมุดบัญชีรถและบ้านเมื่อใช้ครั้งแรก (ถ้ายังไม่ได้ตั้งค่า บอทส่วนอื่นยังทำงานได้)"""
+        if self._amulet is None:
+            self._amulet = make_amulet_book(self.s)
+        return self._amulet
+
+    def amulet_report(self, period: str, title: str) -> str:
+        try:
+            start, end = period_range(period, self.s.TIMEZONE)
+            return format_amulet(self.amulet.summary(start, end), title)
+        except Exception as e:  # noqa: แจ้งสาเหตุให้ CEO แก้การตั้งค่าได้เอง
+            return f"เปิดสมุดบัญชีรถและบ้านไม่ได้: {e}"
 
     # ---------------------------------------------------------------- routing
     def ceo_ids(self) -> list[str]:
@@ -233,6 +277,12 @@ class Team:
             return self.report("this_month", "ความคืบหน้าเทียบเป้า", with_comment=False)
         if low in ("help", "/help", "วิธีใช้", "คำสั่ง"):
             return HELP
+        if low in ("สรุปพระ", "สรุปพระเดือนนี้", "สรุปพระวันนี้", "/amulet"):
+            if not self.is_ceo(user_id):
+                return "สมุดบัญชีพระเครื่องดูได้เฉพาะ CEO ค่ะ"
+            if low == "สรุปพระวันนี้":
+                return self.amulet_report("today", "สรุปพระเครื่องวันนี้")
+            return self.amulet_report("this_month", "สรุปพระเครื่องเดือนนี้")
         m = re.match(r"^\s*(อนุมัติ|ไม่อนุมัติ)\s+([A-Za-z0-9]+)\s*$", t)
         if m:
             if not self.is_ceo(user_id):
@@ -372,6 +422,18 @@ class Team:
             r = L.decide_approval(a["approval_id"], a["approve"])
             return f"{r['id']} สถานะ {r['status']}"
 
+        def add_amulet_entry(a):
+            need_ceo()
+            r = self.amulet.add(a["kind"], a.get("category", ""), a["amount"], a.get("note", ""),
+                                on_date=a.get("date") or None)
+            return (f"บันทึกลงสมุดบัญชีรถและบ้านแล้ว #{r['id']}: {r['type']} {r['category']} "
+                    f"{baht(r['amount'])} วันที่ {r['date']} กระเป๋า {AMULET_WALLET} ({r['note']})")
+
+        def get_amulet_summary(a):
+            need_ceo()
+            start, end = period_range(a["period"], self.s.TIMEZONE)
+            return json.dumps(self.amulet.summary(start, end), ensure_ascii=False)
+
         return {
             "add_entry": add_entry,
             "get_summary": get_summary,
@@ -384,6 +446,8 @@ class Team:
             "request_approval": request_approval,
             "list_pending": lambda a: json.dumps(L.pending_approvals(), ensure_ascii=False) or "[]",
             "decide_approval": decide,
+            "add_amulet_entry": add_amulet_entry,
+            "get_amulet_summary": get_amulet_summary,
         }
 
     # ---------------------------------------------------------------- reports

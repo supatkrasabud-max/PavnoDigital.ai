@@ -27,6 +27,9 @@ class Settings:
     GOOGLE_SHEET_ID = _get("GOOGLE_SHEET_ID")
     GOOGLE_SERVICE_ACCOUNT_JSON = _get("GOOGLE_SERVICE_ACCOUNT_JSON")
     CSV_DIR = _get("CSV_DIR", "./data")
+    # สมุดบัญชี "บัญชีรถและบ้าน" (Apps Script FinanceApp) ที่มีกระเป๋า ธุรกิจพระเครื่อง (Amulet999)
+    # ใช้ service account เดียวกัน ต้องแชร์ชีตนี้ให้อีเมล service account เป็น Editor
+    CARHOME_SHEET_ID = _get("CARHOME_SHEET_ID")
 
     # Stripe
     STRIPE_WEBHOOK_SECRET = _get("STRIPE_WEBHOOK_SECRET")
